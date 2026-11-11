@@ -39,9 +39,9 @@ internal static class ReplayHRDataConverter
         }
 
         var entryCount = DecodeInt32(data, ref offset);
-        if (data.Length < offset + entryCount * 8)
+        if (entryCount <= 0 || entryCount > (data.Length - offset) / 8)
         {
-            Logger.Error($"Data length is too short for {entryCount} entries");
+            Logger.Error($"Invalid HR data entry count: {entryCount}");
             return null;
         }
 
@@ -58,27 +58,27 @@ internal static class ReplayHRDataConverter
         }
 
         string? deviceName;
-        if (data.Length < offset + 4)
+        if (data.Length - offset < 4)
         {
             Logger.Warn("Failed to read device name size, data might be corrupted");
             deviceName = "Unknown Device";
         }
         else if ((deviceName = DecodeString(data, ref offset)) == null)
         {
-            deviceName = "Unknown Device";
             Logger.Warn("Failed to read device name, data might be corrupted");
+            return null;
         }
 
         string? hrAgent;
-        if (data.Length < offset + 4)
+        if (data.Length - offset < 4)
         {
             // optional data
             hrAgent = "";
         }
         else if ((hrAgent = DecodeString(data, ref offset)) == null)
         {
-            hrAgent = "Unknown";
             Logger.Warn("Failed to read hr agent, data might be corrupted");
+            return null;
         }
 
         return new ReplayHRData(entries, deviceName, hrAgent);
@@ -102,9 +102,9 @@ internal static class ReplayHRDataConverter
     {
         var size = DecodeInt32(data, ref offset);
         if (size == 0) return "";
-        if (data.Length < offset + size)
+        if (size < 0 || size > data.Length - offset)
         {
-            Logger.Warn("Data length is too short to decode string");
+            Logger.Warn($"Invalid HR data string length: {size}");
             return null;
         }
 
