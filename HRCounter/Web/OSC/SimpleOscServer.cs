@@ -232,6 +232,11 @@ internal class SimpleOscServer : IInitializable, IDisposable
             return;
         }
 
+        if (!_handlers.TryGetValue(address!, out var handler))
+        {
+            return;
+        }
+
         //b'address_,i__nnnn'
         if (offset >= message.Length || message[offset] != ',')
         {
@@ -247,7 +252,8 @@ internal class SimpleOscServer : IInitializable, IDisposable
             return;
         }
 
-        if (arguments.Length > 0 && offset >= message.Length)
+        if (offset > message.Length || (offset == message.Length &&
+            arguments.Any(static argument => argument is not ('T' or 'F' or 'N' or 'I'))))
         {
             _logger.Warn("OSC message with arguments but no data.");
             return;
@@ -255,17 +261,14 @@ internal class SimpleOscServer : IInitializable, IDisposable
 
         _logger.Trace($"Received OSC message at '{address}' with arguments '{new string(arguments)}'");
 
-        if (_handlers.TryGetValue(address!, out var handler))
+        try
         {
-            try
-            {
-                handler.HandleMessage(arguments, message, offset);
-            }
-            catch (Exception e)
-            {
-                _logger.Critical("Failed to handle OSC message.");
-                _logger.Critical(e);
-            }
+            handler.HandleMessage(arguments, message, offset);
+        }
+        catch (Exception e)
+        {
+            _logger.Critical("Failed to handle OSC message.");
+            _logger.Critical(e);
         }
     }
 
