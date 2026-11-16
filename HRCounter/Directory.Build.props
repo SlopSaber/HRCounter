@@ -4,7 +4,7 @@
     <PropertyGroup>
         <ImportBSMTTargets>True</ImportBSMTTargets>
         <BSMTProjectType>BSIPA</BSMTProjectType>
-        <GameDirectory>D:\BSManager\BSInstances\1.45.2</GameDirectory>
+        <GameDirectory Condition="'$(GameDirectory)' == ''">D:\BSManager\BSInstances\1.46.0</GameDirectory>
         <CopyPDB>false</CopyPDB>
         <DisableCopyToGame>true</DisableCopyToGame>
     </PropertyGroup>
