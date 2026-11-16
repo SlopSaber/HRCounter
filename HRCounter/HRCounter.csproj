@@ -4,7 +4,7 @@
     <Import Project="$(MsBuildProjectFullPath).user" Condition="Exists('$(MsBuildProjectFullPath).user')"/>
     <PropertyGroup>
         <TargetFramework>net472</TargetFramework>
-        <BeatSaberDir Condition="'$(BeatSaberDir)' == ''">D:\BSManager\BSInstances\1.45.2</BeatSaberDir>
+        <BeatSaberDir Condition="'$(BeatSaberDir)' == ''">D:\BSManager\BSInstances\1.46.0</BeatSaberDir>
         <CountersPlusPath Condition="'$(CountersPlusPath)' == ''">$(BeatSaberDir)\Plugins\Counters+.dll</CountersPlusPath>
         <RootNamespace>HRCounter</RootNamespace>
         <AssemblyName>HRCounter</AssemblyName>
@@ -159,6 +159,20 @@
     <ItemGroup>
         <Folder Include="Patches\"/>
     </ItemGroup>
+  <PropertyGroup>
+    <GameVersion Condition="'$(GameVersion)' == ''">1.46.0</GameVersion>
+    <LegatoSourceVersion>1.45.3</LegatoSourceVersion>
+    <LegatoTargetVersion Condition="'$(LegatoTargetVersion)' == ''">$(GameVersion)</LegatoTargetVersion>
+    <LegatoReferenceRoot>$(GameDirectory)</LegatoReferenceRoot>
+    <OutputPath>bin\$(LegatoTargetVersion)\$(Configuration)\</OutputPath>
+    <LegatoEnablePolyfills>false</LegatoEnablePolyfills>
+    <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
+    <LegatoEnableObjectDiscovery>true</LegatoEnableObjectDiscovery>
+    <LegatoManifestFile>manifest.json</LegatoManifestFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.49" PrivateAssets="all" />
+  </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
 </Project>
