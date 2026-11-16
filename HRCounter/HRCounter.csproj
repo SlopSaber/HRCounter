@@ -65,7 +65,7 @@
         <Reference Include="IPA.Loader">
             <Private>False</Private>
         </Reference>
-        <Reference Include="Main">
+        <Reference Include="Main" Publicize="true">
             <Private>False</Private>
         </Reference>
         <Reference Include="netstandard">
@@ -84,9 +84,6 @@
         <Reference Include="SiraUtil">
             <Private>False</Private>
             <HintPath>$(BeatSaberDir)\Plugins\SiraUtil.dll</HintPath>
-        </Reference>
-        <Reference Include="System.Data.DataSetExtensions">
-            <Private>false</Private>
         </Reference>
         <Reference Include="System.Net.Http">
             <Private>false</Private>
@@ -121,7 +118,7 @@
         <Reference Include="UnityEngine.VRModule">
             <Private>False</Private>
         </Reference>
-        <Reference Include="Zenject">
+        <Reference Include="Zenject" Publicize="true">
             <Private>False</Private>
         </Reference>
         <Reference Include="Zenject-usage">
@@ -171,8 +168,23 @@
     <LegatoManifestFile>manifest.json</LegatoManifestFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.49" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.276" PrivateAssets="all" />
   </ItemGroup>
+  <PropertyGroup>
+    <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
+    <LegatoEnableLocalizationAliases>true</LegatoEnableLocalizationAliases>
+    <LegatoEnableLocalizationResource>true</LegatoEnableLocalizationResource>
+    <LegatoEnablePlatformAuthentication>true</LegatoEnablePlatformAuthentication>
+    <LegatoPreferLoaderJson>true</LegatoPreferLoaderJson>
+    <LegatoJsonLayoutTarget>BSIPA_ResolveLayoutReferences</LegatoJsonLayoutTarget>
+    <LegatoEnableBSML>true</LegatoEnableBSML>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LegatoEnableComponentBindings>true</LegatoEnableComponentBindings>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LegatoEnableFlowNavigation>true</LegatoEnableFlowNavigation>
+  </PropertyGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
 </Project>

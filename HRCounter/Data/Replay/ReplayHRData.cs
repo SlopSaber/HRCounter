@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -36,10 +36,10 @@ public class ReplayHRData : IEnumerable<ReplayHR>
             return _data[0].HeartRate;
         }
 
-        if (time >= _data[^1].SongTime)
+        if (time >= _data[_data.Length - 1].SongTime)
         {
             foundIndex = _data.Length - 1;
-            return _data[^1].HeartRate;
+            return _data[_data.Length - 1].HeartRate;
         }
 
         var index = Array.BinarySearch(_data, new ReplayHR { SongTime = time });
@@ -57,10 +57,10 @@ public class ReplayHRData : IEnumerable<ReplayHR>
 
     public int FindHeartRateAt(float time, int startIndex, out int foundIndex)
     {
-        if (time > _data[^1].SongTime)
+        if (time > _data[_data.Length - 1].SongTime)
         {
             foundIndex = _data.Length - 1;
-            return _data[^1].HeartRate;
+            return _data[_data.Length - 1].HeartRate;
         }
 
         var index = startIndex;

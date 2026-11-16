@@ -12,6 +12,8 @@ internal sealed class GenericSourceDescriptor<T>(
     string? nameKey = null)
     : IDataSourceDescriptor<T> where T : class, IHRDataSource
 {
+    Type IDataSourceDescriptor.DataSourceType => typeof(T);
+
     public string Key { get; } = key;
 
     public string? Name { get; } = name;

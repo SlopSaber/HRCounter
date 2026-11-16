@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
-using BGLib.Polyglot;
 using HRCounter.Data.DataSources;
 using HRCounter.Web.HTTP;
 using JetBrains.Annotations;
@@ -11,6 +10,8 @@ namespace HRCounter.Data.SourceDescriptors;
 
 internal class HttpServerDescriptor(SimpleHttpServer httpServer) : IDisposableSourceDescriptor<HttpServerDataSource>
 {
+    Type IDataSourceDescriptor.DataSourceType => typeof(HttpServerDataSource);
+
     private const string KEY = "HttpServer";
 
     public string Key => KEY;

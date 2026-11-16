@@ -1,5 +1,4 @@
-﻿using System.Diagnostics;
-using BGLib.Polyglot;
+using System.Diagnostics;
 using HRCounter.Data;
 
 namespace HRCounter.Utils;

@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
-using BGLib.Polyglot;
 using IPA.Logging;
 
 namespace HRCounter.Utils;
@@ -34,9 +33,9 @@ public static class Extensions
         var days = totalDays % 365;
         var hours = timeSpan.Hours;
 
-        var yearsStr = years > 0 ? Localization.Instance.GetFormatOrKey("HRCOUNTER_COMMON_DURATION_YEARS", years) : "";
-        var daysStr = days > 0 ? Localization.Instance.GetFormatOrKey("HRCOUNTER_COMMON_DURATION_DAYS", days) : "";
-        var hoursStr = hours > 0 ? Localization.Instance.GetFormatOrKey("HRCOUNTER_COMMON_DURATION_HOURS", hours) : "";
+        var yearsStr = years > 0 ? Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_COMMON_DURATION_YEARS", years) : "";
+        var daysStr = days > 0 ? Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_COMMON_DURATION_DAYS", days) : "";
+        var hoursStr = hours > 0 ? Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_COMMON_DURATION_HOURS", hours) : "";
 
         return $"{yearsStr}{daysStr}{hoursStr}".TrimEnd();
     }

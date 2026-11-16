@@ -40,8 +40,7 @@ public class GameplayHeartRateInstaller : Installer<GameplayHeartRateInstaller>
         _logger.Debug("Binding BPM Downloader");
         if (typeof(Component).IsAssignableFrom(source.DataSourceType))
         {
-            Container.BindInterfacesAndSelfTo(source.DataSourceType)
-                .FromNewComponentOnNewGameObject()
+            Legato.Injection.ComponentBinding.OnNewGameObject(Container.BindInterfacesAndSelfTo(source.DataSourceType))
                 .WithGameObjectName($"HRCounter {source.Key} Data Source")
                 .AsSingle();
         }

@@ -10,6 +10,6 @@ public class MenuInstaller : Installer<MenuInstaller>
         Container.BindInterfacesAndSelfTo<MainConfigMenu>().FromNewComponentAsViewController().AsSingle();
         Container.BindInterfacesAndSelfTo<ServiceStatusMenu>().FromNewComponentAsViewController().AsSingle();
         Container.BindInterfacesAndSelfTo<DataSourceMenu>().FromNewComponentAsViewController().AsSingle();
-        Container.BindInterfacesAndSelfTo<ConfigViewFlowCoordinator>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();
+        Legato.Injection.ComponentBinding.OnNewGameObject(Container.BindInterfacesAndSelfTo<ConfigViewFlowCoordinator>()).AsSingle().NonLazy();
     }
 }

@@ -1,6 +1,5 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using BeatSaberMarkupLanguage.Attributes;
-using BGLib.Polyglot;
 using HRCounter.Configuration;
 using HRCounter.Data;
 using HRCounter.Utils;
@@ -68,7 +67,7 @@ internal class SettingController : MonoBehaviour
         _logger.Debug("Updating text");
         var descriptor = _dataSourceManager.GetFromKey(_config.DataSource);
         var source = descriptor?.GetDisplayName() ?? _config.DataSource;
-        _dataSourceText.text = Localization.Instance.GetFormatOrKey(
+        _dataSourceText.text = Legato.LocalizationSupport.LocalizationResource.Format(
             descriptor is null ? "HRCOUNTER_COUNTERS_PLUS_MENU_CURRENT_DATA_SOURCE_UNKNOWN" : "HRCOUNTER_COUNTERS_PLUS_MENU_CURRENT_DATA_SOURCE",
             source);
     }

@@ -1,5 +1,4 @@
-﻿using BeatSaberMarkupLanguage.MenuButtons;
-using BGLib.Polyglot;
+using BeatSaberMarkupLanguage.MenuButtons;
 using HMUI;
 using Zenject;
 
@@ -34,7 +33,7 @@ public class ConfigViewFlowCoordinator : FlowCoordinator
 
     private void OnMenuButtonClick()
     {
-        _mainFlowCoordinator.PresentFlowCoordinator(this);
+        Legato.Presentation.FlowAccess.Present(_mainFlowCoordinator, this);
     }
 
     protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling)
@@ -50,6 +49,6 @@ public class ConfigViewFlowCoordinator : FlowCoordinator
     protected override void BackButtonWasPressed(ViewController topController)
     {
         base.BackButtonWasPressed(topController);
-        _mainFlowCoordinator.DismissFlowCoordinator(this);
+        Legato.Presentation.FlowAccess.Dismiss(_mainFlowCoordinator, this);
     }
 }

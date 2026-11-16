@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
-using BGLib.Polyglot;
 using HRCounter.Configuration;
 using HRCounter.Data.DataSources;
 using HRCounter.Data.SourceDescriptors;

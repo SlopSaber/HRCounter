@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Parser;
-using BGLib.Polyglot;
 using HRCounter.Data;
 using HRCounter.Integrations.Pulsoid;
 using HRCounter.Integrations.Pulsoid.Results;
@@ -155,7 +154,7 @@ internal class DataSourceMenu : BaseConfigViewController
         var source = _sourceDescriptor;
         if (source is null)
         {
-            DataSourceInfoText = Localization.Instance.GetFormatOrKey("HRCOUNTER_DATA_SOURCE_MENU_SOURCE_INFO_UNKNOWN_SOURCE", Config.DataSource);
+            DataSourceInfoText = Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_DATA_SOURCE_MENU_SOURCE_INFO_UNKNOWN_SOURCE", Config.DataSource);
             return;
         }
 
@@ -189,7 +188,7 @@ internal class DataSourceMenu : BaseConfigViewController
             {
                 _logger.Error("Failed to update data source info text");
                 _logger.Error(e);
-                var text = Localization.Instance.GetFormatOrKey("HRCOUNTER_DATA_SOURCE_MENU_SOURCE_INFO_ERROR", e.Message);
+                var text = Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_DATA_SOURCE_MENU_SOURCE_INFO_ERROR", e.Message);
                 text += '\n';
                 text += Localization.Get("HRCOUNTER_COMMON_CHECK_LOGS");
                 DataSourceInfoText = text;
@@ -334,7 +333,7 @@ internal class DataSourceMenu : BaseConfigViewController
             case TokenValidationResult.ResultType.Valid:
                 text = Localization.Get("HRCOUNTER_DATA_SOURCE_MENU_PULSOID_STATUS_TOKEN_VALID");
                 text += '\n';
-                text += Localization.Instance.GetFormatOrKey("HRCOUNTER_COMMON_EXPIRES_IN",
+                text += Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_COMMON_EXPIRES_IN",
                     TimeSpan.FromSeconds(result.ExpiresIn).ToReadableString());
                 PulsoidTokenStatusText = text;
                 break;
@@ -429,7 +428,7 @@ internal class DataSourceMenu : BaseConfigViewController
                 if (authResult.ExpiresIn > 0)
                 {
                     text += '\n';
-                    text += Localization.Instance.GetFormatOrKey("HRCOUNTER_COMMON_EXPIRES_IN",
+                    text += Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_COMMON_EXPIRES_IN",
                         TimeSpan.FromSeconds(authResult.ExpiresIn).ToReadableString());
                 }
             }

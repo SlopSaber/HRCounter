@@ -1,8 +1,7 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
-using BGLib.Polyglot;
 using HRCounter.Configuration;
 using HRCounter.Data.DataSources;
 using HRCounter.Integrations.Pulsoid;
@@ -15,6 +14,8 @@ namespace HRCounter.Data.SourceDescriptors;
 
 internal class PulsoidDescriptor : IDisposableSourceDescriptor<Pulsoid2>
 {
+    Type IDataSourceDescriptor.DataSourceType => typeof(Pulsoid2);
+
     internal const string KEY = "Pulsoid";
 
     [Inject]
@@ -71,7 +72,7 @@ internal class PulsoidDescriptor : IDisposableSourceDescriptor<Pulsoid2>
         switch (result.Result)
         {
             case TokenValidationResult.ResultType.Valid:
-                return Localization.Instance.GetFormatOrKey("HRCOUNTER_PULSOID_SOURCE_DESCRIPTOR_TOKEN_VALID",
+                return Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_PULSOID_SOURCE_DESCRIPTOR_TOKEN_VALID",
                     TimeSpan.FromSeconds(result.ExpiresIn).ToReadableString());
             case TokenValidationResult.ResultType.NotFound:
                 return Localization.Get("HRCOUNTER_PULSOID_SOURCE_DESCRIPTOR_TOKEN_NOT_VALID");

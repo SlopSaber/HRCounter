@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components;
-using BGLib.Polyglot;
 using HMUI;
 using HRCounter.Configuration;
 using JetBrains.Annotations;

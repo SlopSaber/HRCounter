@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
-using BGLib.Polyglot;
 using HRCounter.Configuration;
 using HRCounter.Data.DataSources;
 using HRCounter.Web.OSC;
@@ -12,6 +11,8 @@ namespace HRCounter.Data.SourceDescriptors;
 
 internal class OscDescriptor(PluginConfig config, SimpleOscServer oscServer) : IDisposableSourceDescriptor<OscHR>
 {
+    Type IDataSourceDescriptor.DataSourceType => typeof(OscHR);
+
     private const string KEY = "OSC Protocol";
 
     // changing addresses require soft restart to be in-effect, soft restart will also recreate the data source manager which will recreate this

@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
-using BGLib.Polyglot;
 using HRCounter.Configuration;
 using HRCounter.Utils;
 
@@ -10,6 +9,8 @@ namespace HRCounter.Data.SourceDescriptors;
 
 internal class SimpleSourceDescriptor<T> : IDisposableSourceDescriptor<T> where T : class, IHRDataSource
 {
+    Type IDataSourceDescriptor.DataSourceType => typeof(T);
+
     private readonly PluginConfig _config;
 
     private readonly string _configPropertyName;

@@ -55,7 +55,7 @@ public static class RenderUtils
             return null;
         }
 
-        await using var stream = file.OpenRead();
+        using var stream = file.OpenRead();
 
 #if DEBUG
         var stopwatch = new Stopwatch();

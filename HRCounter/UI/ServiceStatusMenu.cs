@@ -1,6 +1,5 @@
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Parser;
-using BGLib.Polyglot;
 using HRCounter.Web.HTTP;
 using HRCounter.Web.OSC;
 using JetBrains.Annotations;
@@ -138,10 +137,10 @@ internal class ServiceStatusMenu : BaseConfigViewController
         {
             if (_httpServer.IsLocalOnly)
             {
-                return Localization.Instance.GetFormatOrKey("HRCOUNTER_SERVICE_STATUS_MENU_HTTP_STATUS_LOCALHOST", _httpServer.Port);
+                return Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_SERVICE_STATUS_MENU_HTTP_STATUS_LOCALHOST", _httpServer.Port);
             }
 
-            return Localization.Instance.GetFormatOrKey("HRCOUNTER_SERVICE_STATUS_MENU_HTTP_STATUS_ALL_INTERFACES", _httpServer.Port);
+            return Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_SERVICE_STATUS_MENU_HTTP_STATUS_ALL_INTERFACES", _httpServer.Port);
         }
 
         return $"{Localization.Get("HRCOUNTER_SERVICE_STATUS_MENU_HTTP_STATUS_ERROR")}\n" +
@@ -202,7 +201,7 @@ internal class ServiceStatusMenu : BaseConfigViewController
         if (!Config.EnableOscServer) return Localization.Get("HRCOUNTER_SERVICE_STATUS_MENU_OSC_STATUS_DISABLED");
         if (_oscServer.IsListening)
         {
-            return Localization.Instance.GetFormatOrKey("HRCOUNTER_SERVICE_STATUS_MENU_OSC_STATUS_LISTENING",
+            return Legato.LocalizationSupport.LocalizationResource.Format("HRCOUNTER_SERVICE_STATUS_MENU_OSC_STATUS_LISTENING",
                 _oscServer.EndPoint?.ToString() ?? "null");
         }
 

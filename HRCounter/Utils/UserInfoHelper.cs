@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Threading;
-using System.Globalization;
 using System.Threading.Tasks;
 using IPA.Logging;
-using OculusStudios.Platform.Core;
 using SiraUtil.Zenject;
 using Zenject;
 
@@ -17,7 +15,7 @@ internal class UserInfoHelper : IAsyncInitializable
     private readonly Logger _logger = null!;
 
     [Inject]
-    private readonly IPlatform _platform = null!;
+    private readonly NativePlatformService _platform = null!;
 
     public UserInfo? UserInfo { get; private set; }
 
@@ -35,17 +33,10 @@ internal class UserInfoHelper : IAsyncInitializable
                     await Task.Delay((int)(1000 * Math.Pow(2, i)), token);
                 }
 
-                var user = _platform.user;
-                if (user != null && user.userId != 0)
+                var user = await new Legato.Platform.PlatformAuthentication(_platform).GetGameUserInfo(token);
+                if (user != null && !string.IsNullOrEmpty(user.platformUserId) && user.platformUserId != "0")
                 {
-                    var platform = _platform.vendor switch
-                    {
-                        Vendor.Valve => global::UserInfo.Platform.Steam,
-                        Vendor.Meta => global::UserInfo.Platform.Oculus,
-                        Vendor.Sony => global::UserInfo.Platform.PS5,
-                        _ => global::UserInfo.Platform.Test
-                    };
-                    UserInfo = new UserInfo(platform, user.userId.ToString(CultureInfo.InvariantCulture), user.displayName);
+                    UserInfo = user;
                     return;
                 }
             }

@@ -37,7 +37,7 @@ internal class ReplayHRProvider : IInGameHRProvider, ITickable
         _logger.Debug($"Replay HR Agent: {_data.HRAgent ?? "null"}");
         _logger.Debug($"Replay HR data device: {_data.DeviceName}");
         _logger.Debug($"Replay HR data count: {_data.Count}");
-        _logger.Spam(string.Join(',', _data));
+        _logger.Spam(string.Join(",", _data));
         _currentHR = _data[0].HeartRate;
     }
 

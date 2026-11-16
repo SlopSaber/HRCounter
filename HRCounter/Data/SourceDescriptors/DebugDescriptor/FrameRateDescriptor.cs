@@ -11,6 +11,7 @@ namespace HRCounter.Data.SourceDescriptors.DebugDescriptor;
 
 public class FrameRateDescriptor : MonoBehaviour, IDataSourceDescriptor<FrameRateHR>
 {
+    Type IDataSourceDescriptor.DataSourceType => typeof(FrameRateHR);
     private const string KEY = "FPS Debug";
 
     [Inject]

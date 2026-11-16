@@ -55,17 +55,17 @@ internal class HypeRate2 : WebSocketSource
 
     protected override async Task<bool> PrepareBeforeConnect(CancellationToken token)
     {
-        var authToken = await _tokenProvider.GetXPlatformAccessToken(token);
+        var authToken = await Legato.Platform.NativePlatformToken.CrossPlatform(_tokenProvider, token);
         _userId = _userInfo.platformUserId;
         switch (_userInfo.platform)
         {
             case UserInfo.Platform.Steam:
                 _platform = "steam";
-                _ticket = authToken.token?.Replace("-", "") ?? "";
+                _ticket = authToken?.Replace("-", "") ?? "";
                 break;
             case UserInfo.Platform.Oculus:
                 _platform = "oculus";
-                _ticket = authToken.token ?? "";
+                _ticket = authToken ?? "";
                 break;
             default:
                 _logger.Notice($"Unsupported platform: {_userInfo.platform}");
