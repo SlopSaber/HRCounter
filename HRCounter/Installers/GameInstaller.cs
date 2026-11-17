@@ -1,6 +1,5 @@
 ﻿using System;
-using BeatLeader.Models;
-using BeatLeader.Replayer;
+using System.Reflection;
 using HRCounter.Configuration;
 using HRCounter.Data;
 using HRCounter.Data.Replay;
@@ -56,14 +55,14 @@ public class GameInstaller : Installer<GameInstaller>
         Container.BindInterfacesTo<HRCounterStandalone>().AsSingle().NonLazy();
     }
 
-    private static string? GetMember(object? obj, params string[] names)
+    private static object? GetMember(object? obj, params string[] names)
     {
         if (obj == null) return null;
         var t = obj.GetType();
         foreach (var n in names)
         {
             var p = t.GetProperty(n)?.GetValue(obj) ?? t.GetField(n)?.GetValue(obj);
-            if (p != null) return p.ToString();
+            if (p != null) return p;
         }
 
         return null;
@@ -75,8 +74,10 @@ public class GameInstaller : Installer<GameInstaller>
         var blVersion = Plugin.Instance.BeatLeaderMeta.HVersion;
 
         // I didn't want to use this kind of reflection mess here but BeatLeader introduced api + abi breaking changes...
-        var replayData = ReplayerLauncher.LaunchData?.MainReplay.ReplayData;
-        var playerData = replayData?.GetType().GetProperty(nameof(replayData.Player))?.GetValue(replayData);
+        var launcher = Plugin.Instance.BeatLeaderMeta.Assembly.GetType("BeatLeader.Replayer.ReplayerLauncher");
+        var launchData = launcher?.GetProperty("LaunchData", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+        var replayData = GetMember(GetMember(launchData, "MainReplay"), "ReplayData");
+        var playerData = GetMember(replayData, "Player");
         string? playerId = null;
         if (playerData == null)
         {
@@ -98,9 +99,9 @@ public class GameInstaller : Installer<GameInstaller>
             {
                 _logger.Debug("BeatLeader new replay player api");
                 // new api from abstracted player
-                var type = typeof(IPlayer);
-                playerName = type.GetProperty("Name")?.GetValue(playerData) as string;
-                playerId = type.GetProperty("Id")?.GetValue(playerData) as string;
+                var type = Plugin.Instance.BeatLeaderMeta.Assembly.GetType("BeatLeader.Models.IPlayer");
+                playerName = type?.GetProperty("Name")?.GetValue(playerData) as string;
+                playerId = type?.GetProperty("Id")?.GetValue(playerData) as string;
             }
 
             _logger.Spam($"BeatLeader replay player: {playerName} ({playerId})");
@@ -126,7 +127,8 @@ public class GameInstaller : Installer<GameInstaller>
             return null;
         }
 
-        var rawData = ReplayerLauncher.GetMainReplayCustomData(ReplayHRDataConverter.DataKey);
+        var rawData = launcher?.GetMethod("GetMainReplayCustomData", BindingFlags.Public | BindingFlags.Static,
+            null, new[] { typeof(string) }, null)?.Invoke(null, new object[] { ReplayHRDataConverter.DataKey }) as byte[];
         if (rawData == null)
         {
             _logger.Debug("No HR data in BeatLeader replay");

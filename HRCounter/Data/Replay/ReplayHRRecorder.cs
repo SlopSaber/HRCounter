@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using BeatLeader;
+using System.Reflection;
 using IPA.Loader;
 using SiraUtil.Zenject;
 using Zenject;
@@ -18,8 +18,12 @@ public class ReplayHRRecorder : IInitializable, IDisposable
     [Inject]
     private readonly AudioTimeSyncController _audioTimeSyncController = null!;
 
-    [InjectOptional]
-    private readonly ReplayRecorder? _replayRecorder = null;
+    [Inject]
+    private readonly DiContainer _container = null!;
+
+    private object? _replayRecorder;
+    private EventInfo? _finalizeReplay;
+    private MethodInfo? _writeCustomData;
 
     [InjectOptional]
     private readonly HRDataManager? _hrDataManager = null;
@@ -41,7 +45,12 @@ public class ReplayHRRecorder : IInitializable, IDisposable
         _logger.Trace("ReplayHRRecorder Initialize");
         if (_hrDataManager is null || !_hrDataManager.AllowReplayRecording) return;
 
-        if (_replayRecorder is null)
+        var recorderType = Plugin.Instance.BeatLeaderMeta?.Assembly.GetType("BeatLeader.ReplayRecorder");
+        _replayRecorder = recorderType == null ? null : _container.TryResolve(recorderType);
+        _finalizeReplay = recorderType?.GetEvent("OnFinalizeReplay");
+        _writeCustomData = recorderType?.GetMethod("TryWriteCustomData", new[] { typeof(string), typeof(byte[]) });
+
+        if (_replayRecorder is null || _finalizeReplay?.EventHandlerType != typeof(Action) || _writeCustomData is null)
         {
             _logger.Warn("BeatLeader ReplayRecorder is not found, not recording heart rate");
             return;
@@ -52,7 +61,7 @@ public class ReplayHRRecorder : IInitializable, IDisposable
         // preallocate size for 2 hr updates per second
         _data.Capacity = (int)songLength * 2;
         _hrDataManager.OnHRUpdate += OnHRUpdated;
-        _replayRecorder.OnFinalizeReplay += OnFinalizeReplay;
+        _finalizeReplay.AddEventHandler(_replayRecorder, (Action)OnFinalizeReplay);
         _logger.Info("Start recording heart rate for replay");
     }
 
@@ -61,7 +70,7 @@ public class ReplayHRRecorder : IInitializable, IDisposable
         _logger.Trace("ReplayHRRecorder Dispose");
         if (_replayRecorder != null)
         {
-            _replayRecorder.OnFinalizeReplay -= OnFinalizeReplay;
+            _finalizeReplay?.RemoveEventHandler(_replayRecorder, (Action)OnFinalizeReplay);
         }
         if (_hrDataManager != null)
         {
@@ -88,7 +97,7 @@ public class ReplayHRRecorder : IInitializable, IDisposable
     {
         if (_replayRecorder is null) return;
         _logger.Debug("Preparing heart rate custom data to save into replay");
-        _replayRecorder.OnFinalizeReplay -= OnFinalizeReplay;
+        _finalizeReplay?.RemoveEventHandler(_replayRecorder, (Action)OnFinalizeReplay);
 
         if (_data.Count == 0)
         {
@@ -103,7 +112,7 @@ public class ReplayHRRecorder : IInitializable, IDisposable
             // TODO use data source as device name
             var hrData = new ReplayHRData(_data.ToArray(), "HRCounter", _hrAgent);
             var bytes = ReplayHRDataConverter.ToBytes(hrData);
-            _replayRecorder.TryWriteCustomData(ReplayHRDataConverter.DataKey, bytes);
+            _writeCustomData!.Invoke(_replayRecorder, new object[] { ReplayHRDataConverter.DataKey, bytes });
             _logger.Info("Heart rate custom data written");
         }
         catch (Exception e)

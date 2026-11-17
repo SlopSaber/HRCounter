@@ -23,10 +23,6 @@
             <Private>False</Private>
             <HintPath>$(BeatSaberDir)\Libs\0Harmony.dll</HintPath>
         </Reference>
-        <Reference Include="BeatLeader">
-            <Private>false</Private>
-            <HintPath>$(BeatSaberDir)\Plugins\BeatLeader.dll</HintPath>
-        </Reference>
         <Reference Include="BGNetCore">
             <Private>false</Private>
             <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BGNetCore.dll</HintPath>
