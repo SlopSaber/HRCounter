@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using HRCounter.Configuration;
 using HRCounter.Data.DataSources.Base;
 using HRCounter.Web.WebSocket.EventArgs;
+using IPA.Utilities.Async;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Zenject;
@@ -29,10 +30,7 @@ internal class HypeRate2 : WebSocketSource
     private readonly Logger _logger = null!;
 
     [Inject]
-    private readonly UserInfo _userInfo = null!;
-
-    [Inject]
-    private readonly PlatformAuthenticationTokenProvider _tokenProvider = null!;
+    private readonly NativePlatformService _platformService = null!;
 
     protected override string Url => URL;
 
@@ -53,25 +51,41 @@ internal class HypeRate2 : WebSocketSource
         return true;
     }
 
-    protected override async Task<bool> PrepareBeforeConnect(CancellationToken token)
+    protected override Task<bool> PrepareBeforeConnect(CancellationToken token)
+        => UnityMainThreadTaskScheduler.Factory.StartNew(() => PrepareAuthentication(token), token).Unwrap();
+
+    private async Task<bool> PrepareAuthentication(CancellationToken token)
     {
-        var authToken = await Legato.Platform.NativePlatformToken.CrossPlatform(_tokenProvider, token);
-        _userId = _userInfo.platformUserId;
-        switch (_userInfo.platform)
+        var userInfo = await new Legato.Platform.PlatformAuthentication(_platformService).GetGameUserInfo(token);
+        if (userInfo == null || string.IsNullOrEmpty(userInfo.platformUserId) || userInfo.platformUserId == "0")
+        {
+            _logger.Warn("HypeRate requires a signed-in platform user");
+            return false;
+        }
+
+        switch (userInfo.platform)
         {
             case UserInfo.Platform.Steam:
                 _platform = "steam";
-                _ticket = authToken?.Replace("-", "") ?? "";
                 break;
             case UserInfo.Platform.Oculus:
                 _platform = "oculus";
-                _ticket = authToken ?? "";
                 break;
             default:
-                _logger.Notice($"Unsupported platform: {_userInfo.platform}");
+                _logger.Notice($"Unsupported platform: {userInfo.platform}");
                 return false;
         }
 
+        var provider = new PlatformAuthenticationTokenProvider(_platformService, userInfo);
+        var authToken = await Legato.Platform.NativePlatformToken.CrossPlatform(provider, token);
+        if (string.IsNullOrEmpty(authToken))
+        {
+            _logger.Warn("HypeRate could not retrieve a platform token");
+            return false;
+        }
+
+        _userId = userInfo.platformUserId;
+        _ticket = userInfo.platform == UserInfo.Platform.Steam ? authToken.Replace("-", "") : authToken;
         return true;
     }
 
