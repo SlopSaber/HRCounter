@@ -171,6 +171,7 @@
     <LegatoEnableLocalizationAliases>true</LegatoEnableLocalizationAliases>
     <LegatoEnableLocalizationResource>true</LegatoEnableLocalizationResource>
     <LegatoEnablePlatformAuthentication>true</LegatoEnablePlatformAuthentication>
+    <LegatoEnableSteamIdentity>true</LegatoEnableSteamIdentity>
     <LegatoPreferLoaderJson>true</LegatoPreferLoaderJson>
     <LegatoJsonLayoutTarget>BSIPA_ResolveLayoutReferences</LegatoJsonLayoutTarget>
     <LegatoEnableBSML>true</LegatoEnableBSML>

@@ -65,19 +65,28 @@ public abstract class WebSocketSource : DataSource
     private async Task Connect(CancellationToken token)
     {
         _logger.Info("Creating WebSocket connection");
-        if (!await PrepareBeforeConnect(token))
+        try
         {
-            _logger.Warn("Data source preparation did not succeed, not connecting");
-            return;
+            if (!await PrepareBeforeConnect(token))
+            {
+                _logger.Warn("Data source preparation did not succeed, not connecting");
+                return;
+            }
+
+            await _ws.ConnectAsync(Url, token, ConfigureWebSocket);
+        }
+        finally
+        {
+            await FinishConnectionAttempt();
         }
 
-        await _ws.ConnectAsync(Url, token, ConfigureWebSocket);
         await _ws.StartReceive(token);
         await OnWebSocketConnected(token);
     }
 
     protected virtual bool Validate() => true;
     protected virtual Task<bool> PrepareBeforeConnect(CancellationToken token) => Task.FromResult(true);
+    protected virtual Task FinishConnectionAttempt() => Task.CompletedTask;
 
     protected virtual void ConfigureWebSocket(ClientWebSocketOptions options)
     {

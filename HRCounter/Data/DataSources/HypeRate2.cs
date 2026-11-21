@@ -8,6 +8,9 @@ using HRCounter.Web.WebSocket.EventArgs;
 using IPA.Utilities.Async;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+#if !BEAT_SABER_1_29_0
+using Steamworks;
+#endif
 using Zenject;
 using Logger = IPA.Logging.Logger;
 
@@ -38,6 +41,9 @@ internal class HypeRate2 : WebSocketSource
     private string _userId = "";
     private string _ticket = "";
     private string _hyperateId = "";
+#if !BEAT_SABER_1_29_0
+    private HAuthTicket _steamTicket = HAuthTicket.Invalid;
+#endif
 
     protected override bool Validate()
     {
@@ -76,8 +82,7 @@ internal class HypeRate2 : WebSocketSource
                 return false;
         }
 
-        var provider = new PlatformAuthenticationTokenProvider(_platformService, userInfo);
-        var authToken = await Legato.Platform.NativePlatformToken.CrossPlatform(provider, token);
+        var authToken = await GetProxyProof(userInfo, token);
         if (string.IsNullOrEmpty(authToken))
         {
             _logger.Warn("HypeRate could not retrieve a platform token");
@@ -87,6 +92,79 @@ internal class HypeRate2 : WebSocketSource
         _userId = userInfo.platformUserId;
         _ticket = userInfo.platform == UserInfo.Platform.Steam ? authToken.Replace("-", "") : authToken;
         return true;
+    }
+
+    private Task<string> GetProxyProof(UserInfo userInfo, CancellationToken token)
+    {
+#if !BEAT_SABER_1_29_0
+        if (userInfo.platform == UserInfo.Platform.Steam)
+            return RequestSteamTicket(token);
+#endif
+        var provider = new PlatformAuthenticationTokenProvider(_platformService, userInfo);
+        return Legato.Platform.NativePlatformToken.CrossPlatform(provider, token);
+    }
+
+#if !BEAT_SABER_1_29_0
+    private async Task<string> RequestSteamTicket(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var result = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var callback = Callback<GetTicketForWebApiResponse_t>.Create(response =>
+        {
+            if (response.m_hAuthTicket != _steamTicket) return;
+
+            if (response.m_eResult != EResult.k_EResultOK || response.m_rgubTicket == null ||
+                response.m_cubTicket <= 0 || response.m_cubTicket > response.m_rgubTicket.Length)
+            {
+                result.TrySetException(new InvalidOperationException($"Steam ticket request failed: {response.m_eResult}"));
+                return;
+            }
+
+            result.TrySetResult(BitConverter.ToString(response.m_rgubTicket, 0, response.m_cubTicket));
+        });
+
+        // The proxy verifies a Steam ticket through BeatSaver's web API.
+        _steamTicket = SteamUser.GetAuthTicketForWebApi(string.Empty);
+        if (_steamTicket == HAuthTicket.Invalid)
+            throw new InvalidOperationException("Steam did not issue a web authentication ticket");
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        using var registration = timeout.Token.Register(() => result.TrySetCanceled());
+        try
+        {
+            var proof = await result.Task;
+            token.ThrowIfCancellationRequested();
+            return proof;
+        }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested)
+        {
+            throw new TimeoutException("Steam web authentication ticket timed out");
+        }
+    }
+#endif
+
+    protected override Task FinishConnectionAttempt()
+    {
+        _ticket = "";
+#if !BEAT_SABER_1_29_0
+        if (_steamTicket != HAuthTicket.Invalid)
+        {
+            var ticket = _steamTicket;
+            _steamTicket = HAuthTicket.Invalid;
+            return UnityMainThreadTaskScheduler.Factory.StartNew(() =>
+            {
+                try
+                {
+                    SteamUser.CancelAuthTicket(ticket);
+                }
+                catch (InvalidOperationException exception) when (exception.Message == "Steamworks is not initialized.")
+                {
+                }
+            });
+        }
+#endif
+        return Task.CompletedTask;
     }
 
     protected override void ConfigureWebSocket(ClientWebSocketOptions options)
