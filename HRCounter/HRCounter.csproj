@@ -164,7 +164,7 @@
     <LegatoManifestFile>manifest.json</LegatoManifestFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.276" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.22" PrivateAssets="all" />
   </ItemGroup>
   <PropertyGroup>
     <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
