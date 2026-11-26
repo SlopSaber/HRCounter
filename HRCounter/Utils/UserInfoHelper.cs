@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using IPA.Logging;
+using Legato.Platform;
 using SiraUtil.Zenject;
 using Zenject;
 
@@ -17,7 +18,7 @@ internal class UserInfoHelper : IAsyncInitializable
     [Inject]
     private readonly NativePlatformService _platform = null!;
 
-    public UserInfo? UserInfo { get; private set; }
+    public UserIdentity? UserInfo { get; private set; }
 
     Task IAsyncInitializable.InitializeAsync(CancellationToken token) => LoadUserInfo(token);
 
@@ -33,8 +34,8 @@ internal class UserInfoHelper : IAsyncInitializable
                     await Task.Delay((int)(1000 * Math.Pow(2, i)), token);
                 }
 
-                var user = await new Legato.Platform.PlatformAuthentication(_platform).GetGameUserInfo(token);
-                if (user != null && !string.IsNullOrEmpty(user.platformUserId) && user.platformUserId != "0")
+                var user = await new PlatformAuthentication(_platform).GetIdentity(token);
+                if (!string.IsNullOrEmpty(user.UserId) && user.UserId != "0")
                 {
                     UserInfo = user;
                     return;

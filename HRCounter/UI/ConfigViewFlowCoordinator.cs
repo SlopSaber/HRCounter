@@ -36,11 +36,19 @@ public class ConfigViewFlowCoordinator : FlowCoordinator
         Legato.Presentation.FlowAccess.Present(_mainFlowCoordinator, this);
     }
 
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+    protected override void DidActivate(bool firstActivation, ActivationType activationType)
+#else
     protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling)
+#endif
     {
         if (firstActivation)
         {
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+            title = Localization.Get("HRCOUNTER_CONFIG_MENU_TITLE");
+#else
             SetTitle(Localization.Get("HRCOUNTER_CONFIG_MENU_TITLE"));
+#endif
             showBackButton = true;
             ProvideInitialViewControllers(_mainPanel, _serviceStatusView, _dataSourceMenu);
         }

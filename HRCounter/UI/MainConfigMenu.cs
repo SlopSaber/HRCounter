@@ -10,6 +10,11 @@ using JetBrains.Annotations;
 using UnityEngine;
 using Zenject;
 using Logger = IPA.Logging.Logger;
+#if LEGATO_BEFORE_MULTIPLAYER
+using ScrollPosition = HMUI.TableViewScroller.ScrollPositionType;
+#else
+using ScrollPosition = HMUI.TableView.ScrollPositionType;
+#endif
 
 namespace HRCounter.UI;
 
@@ -144,16 +149,18 @@ internal class MainConfigMenu : BaseConfigViewController
 
     private void UpdateCustomIconSelection()
     {
+        if (_iconNames.Count == 0) return;
+
         var selected = _iconNames.IndexOf(Config.CustomIcon);
         if (selected < 0)
         {
             _iconList.TableView.ClearSelection();
-            _iconList.TableView.ScrollToCellWithIdx(0, TableView.ScrollPositionType.Beginning, false);
+            _iconList.TableView.ScrollToCellWithIdx(0, ScrollPosition.Beginning, false);
         }
         else
         {
             _iconList.TableView.SelectCellWithIdx(selected);
-            _iconList.TableView.ScrollToCellWithIdx(selected, TableView.ScrollPositionType.Center, false);
+            _iconList.TableView.ScrollToCellWithIdx(selected, ScrollPosition.Center, false);
         }
     }
 

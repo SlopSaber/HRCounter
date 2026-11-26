@@ -107,18 +107,18 @@ public class GameInstaller : Installer<GameInstaller>
             _logger.Spam($"BeatLeader replay player: {playerName} ({playerId})");
         }
 
-        var currenUser = _userInfoHelper.UserInfo;
-        if (currenUser == null)
+        var currentUser = _userInfoHelper.UserInfo;
+        if (currentUser == null)
         {
             _logger.Warn("Current user info is null");
         }
         else
         {
-            _logger.Spam($"Current user: {currenUser.userName} ({currenUser.platformUserId})");
+            _logger.Spam($"Current user: {currentUser.DisplayName} ({currentUser.UserId})");
         }
 
         var replayPlayer = playerId;
-        var currentPlayer = currenUser?.platformUserId;
+        var currentPlayer = currentUser?.UserId;
         var idMatch = replayPlayer == currentPlayer;
         var shouldLoadHr = (idMatch && _config.ReplayPlaybackSelfHr) || (!idMatch && _config.ReplayPlaybackOthersHr);
         if (!shouldLoadHr)

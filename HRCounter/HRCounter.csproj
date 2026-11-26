@@ -129,7 +129,10 @@
 
     <ItemGroup>
         <EmbeddedResource Include="manifest.json"/>
-        <EmbeddedResource Include="Resources\**\*"/>
+        <EmbeddedResource Include="Resources\**\*" Exclude="Resources\hrcounter;Resources\Legacy\**\*"/>
+        <EmbeddedResource Include="Resources\hrcounter" Condition="'$(GameVersion)' != '1.11.1' and '$(LegatoTargetVersion)' != '1.11.1'"/>
+        <EmbeddedResource Include="Resources\Legacy\1.11.1\hrcounter" LogicalName="HRCounter.Resources.hrcounter"
+                          Condition="'$(GameVersion)' == '1.11.1' or '$(LegatoTargetVersion)' == '1.11.1'"/>
         <EmbeddedResource Include="**\*.bsml"/>
     </ItemGroup>
     <ItemGroup>
@@ -164,7 +167,8 @@
     <LegatoManifestFile>manifest.json</LegatoManifestFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.22" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.22" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '1.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.148" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
   </ItemGroup>
   <PropertyGroup>
     <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>

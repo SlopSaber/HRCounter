@@ -6,9 +6,10 @@ using HRCounter.Configuration;
 using HRCounter.Data.DataSources.Base;
 using HRCounter.Web.WebSocket.EventArgs;
 using IPA.Utilities.Async;
+using Legato.Platform;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
 using Steamworks;
 #endif
 using Zenject;
@@ -41,7 +42,7 @@ internal class HypeRate2 : WebSocketSource
     private string _userId = "";
     private string _ticket = "";
     private string _hyperateId = "";
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
     private HAuthTicket _steamTicket = HAuthTicket.Invalid;
 #endif
 
@@ -62,38 +63,57 @@ internal class HypeRate2 : WebSocketSource
 
     private async Task<bool> PrepareAuthentication(CancellationToken token)
     {
-        var userInfo = await new Legato.Platform.PlatformAuthentication(_platformService).GetGameUserInfo(token);
-        if (userInfo == null || string.IsNullOrEmpty(userInfo.platformUserId) || userInfo.platformUserId == "0")
+        var authentication = new PlatformAuthentication(_platformService);
+#if LEGATO_BEFORE_MULTIPLAYER
+        var userInfo = await authentication.GetIdentity(token);
+        var userId = userInfo.UserId;
+        var platform = userInfo.Platform;
+#else
+        var userInfo = await authentication.GetGameUserInfo(token);
+        var userId = userInfo?.platformUserId;
+        var platform = userInfo?.platform switch
+        {
+            UserInfo.Platform.Steam => AuthenticationPlatform.Steam,
+            UserInfo.Platform.Oculus => AuthenticationPlatform.Meta,
+            _ => AuthenticationPlatform.Unknown
+        };
+#endif
+        if (string.IsNullOrEmpty(userId) || userId == "0")
         {
             _logger.Warn("HypeRate requires a signed-in platform user");
             return false;
         }
 
-        switch (userInfo.platform)
+        switch (platform)
         {
-            case UserInfo.Platform.Steam:
+            case AuthenticationPlatform.Steam:
                 _platform = "steam";
                 break;
-            case UserInfo.Platform.Oculus:
+            case AuthenticationPlatform.Meta:
                 _platform = "oculus";
                 break;
             default:
-                _logger.Notice($"Unsupported platform: {userInfo.platform}");
+                _logger.Notice($"Unsupported platform: {platform}");
                 return false;
         }
 
-        var authToken = await GetProxyProof(userInfo, token);
+#if LEGATO_BEFORE_MULTIPLAYER
+        var authToken = await authentication.GetLegacyToken(token);
+#else
+        var authToken = await GetProxyProof(userInfo!, token);
+#endif
         if (string.IsNullOrEmpty(authToken))
         {
             _logger.Warn("HypeRate could not retrieve a platform token");
             return false;
         }
 
-        _userId = userInfo.platformUserId;
-        _ticket = userInfo.platform == UserInfo.Platform.Steam ? authToken.Replace("-", "") : authToken;
+        _userId = userId!;
+        _ticket = platform == AuthenticationPlatform.Steam ? authToken.Replace("-", "") : authToken;
         return true;
     }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
     private Task<string> GetProxyProof(UserInfo userInfo, CancellationToken token)
     {
 #if !BEAT_SABER_1_29_0
@@ -103,8 +123,9 @@ internal class HypeRate2 : WebSocketSource
         var provider = new PlatformAuthenticationTokenProvider(_platformService, userInfo);
         return Legato.Platform.NativePlatformToken.CrossPlatform(provider, token);
     }
+#endif
 
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
     private async Task<string> RequestSteamTicket(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -147,7 +168,7 @@ internal class HypeRate2 : WebSocketSource
     protected override Task FinishConnectionAttempt()
     {
         _ticket = "";
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
         if (_steamTicket != HAuthTicket.Invalid)
         {
             var ticket = _steamTicket;

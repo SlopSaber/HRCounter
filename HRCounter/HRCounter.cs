@@ -24,7 +24,11 @@ internal abstract class HRCounter
     private readonly IInGameHRProvider? _hrProvider = null;
 
     [InjectOptional]
+#if LEGATO_BEFORE_MULTIPLAYER
+    private readonly GameplayCoreSceneSetupData? _scene = null;
+#else
     private readonly CoreGameHUDController.InitData? _hudInitData = null;
+#endif
 
     private TMP_Text _counterText = null!;
 
@@ -35,9 +39,13 @@ internal abstract class HRCounter
             return false;
         }
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        if (_scene?.playerSpecificSettings.noTextsAndHuds == true)
+#else
         if (_hudInitData is { hide: true })
+#endif
         {
-            _logger.Info("CoreGameHUDController.InitData says to hide the HUD, HRCounter hides.");
+            _logger.Info("HUD visibility is disabled, hiding HRCounter.");
             return false;
         }
 
