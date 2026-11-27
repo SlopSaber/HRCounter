@@ -23,10 +23,12 @@ internal abstract class HRCounter
     [InjectOptional]
     private readonly IInGameHRProvider? _hrProvider = null;
 
+#if LEGATO_EARLY_STANDARD_MAPS
+#elif LEGATO_BEFORE_MULTIPLAYER
     [InjectOptional]
-#if LEGATO_BEFORE_MULTIPLAYER
     private readonly GameplayCoreSceneSetupData? _scene = null;
 #else
+    [InjectOptional]
     private readonly CoreGameHUDController.InitData? _hudInitData = null;
 #endif
 
@@ -39,6 +41,7 @@ internal abstract class HRCounter
             return false;
         }
 
+#if !LEGATO_EARLY_STANDARD_MAPS
 #if LEGATO_BEFORE_MULTIPLAYER
         if (_scene?.playerSpecificSettings.noTextsAndHuds == true)
 #else
@@ -48,6 +51,7 @@ internal abstract class HRCounter
             _logger.Info("HUD visibility is disabled, hiding HRCounter.");
             return false;
         }
+#endif
 
         if (Utils.Utils.IsInReplay() && !_hrProvider.IsReplayData && !Config.ReplayFallbackLiveHr)
         {

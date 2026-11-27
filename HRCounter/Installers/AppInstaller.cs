@@ -46,6 +46,9 @@ public class AppInstaller : Installer<AppInstaller>
         Container.BindInterfacesAndSelfTo<DataSourceManager>().AsSingle();
         Container.BindInterfacesAndSelfTo<IconManager>().AsSingle();
         Container.BindInterfacesAndSelfTo<UserInfoHelper>().AsSingle();
+#if LEGATO_EARLY_STANDARD_MAPS
+        Container.Bind<NativePlatformService>().AsSingle();
+#endif
         Container.BindInterfacesAndSelfTo<PulsoidAuthenticator>().AsSingle();
 
         // Web stuff

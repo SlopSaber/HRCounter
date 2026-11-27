@@ -14,11 +14,20 @@ public static class RenderUtils
 {
     private static readonly Lazy<Material> _uiNoGlow = new(() => Legato.Unity.ObjectDiscovery.FindLoaded<Material>().First(x => x.name == "UINoGlow"));
 
+#if LEGATO_EARLY_STANDARD_MAPS
+    private static readonly Lazy<Shader> _textNoGlow = new(() =>
+        Legato.Unity.ObjectDiscovery.FindLoaded<Shader>().FirstOrDefault(x => x.name.Contains("TextMeshPro/Mobile/Distance Field Zero Alpha Write"))
+        ?? Legato.Unity.ObjectDiscovery.FindLoaded<Shader>().FirstOrDefault(x => x.name.Contains("TextMeshPro/Mobile/Distance Field"))
+        ?? _textGlow!.Value);
+    private static readonly Lazy<Shader> _textGlow = new(() =>
+        Legato.Unity.ObjectDiscovery.FindLoaded<Shader>().FirstOrDefault(x => x.name.Contains("TextMeshPro/Distance Field"))
+        ?? Shader.Find("TextMeshPro/Distance Field"));
+#else
     private static readonly Lazy<Shader> _textNoGlow = new(() =>
         Legato.Unity.ObjectDiscovery.FindLoaded<Shader>().First(x => x.name.Contains("TextMeshPro/Mobile/Distance Field Zero Alpha Write")));
-
     private static readonly Lazy<Shader> _textGlow = new(() =>
         Legato.Unity.ObjectDiscovery.FindLoaded<Shader>().First(x => x.name.Contains("TextMeshPro/Distance Field")));
+#endif
 
     public static Material UINoGlow => _uiNoGlow.Value;
     public static Shader TextNoGlow => _textNoGlow.Value;

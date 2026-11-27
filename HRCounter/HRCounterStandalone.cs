@@ -14,6 +14,13 @@ internal class HRCounterStandalone : HRCounter, IInitializable, IDisposable
 
     private GameObject _counter = null!;
 
+#if LEGATO_EARLY_STANDARD_MAPS
+    public HRCounterStandalone(IPALogger logger)
+    {
+        _logger = logger;
+        _rotationContainer = null;
+    }
+#else
     public HRCounterStandalone(IPALogger logger, [InjectOptional] FlyingGameHUDRotation? flyingGameHUDRotation)
     {
         _logger = logger;
@@ -26,6 +33,7 @@ internal class HRCounterStandalone : HRCounter, IInitializable, IDisposable
             }
         }
     }
+#endif
 
     public void Initialize()
     {

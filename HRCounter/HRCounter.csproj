@@ -130,7 +130,9 @@
     <ItemGroup>
         <EmbeddedResource Include="manifest.json"/>
         <EmbeddedResource Include="Resources\**\*" Exclude="Resources\hrcounter;Resources\Legacy\**\*"/>
-        <EmbeddedResource Include="Resources\hrcounter" Condition="'$(GameVersion)' != '1.11.1' and '$(LegatoTargetVersion)' != '1.11.1'"/>
+        <EmbeddedResource Include="Resources\hrcounter" Condition="'$(GameVersion)' != '1.11.1' and '$(LegatoTargetVersion)' != '1.11.1' and '$(LegatoTargetVersion)' != '0.11.2'"/>
+        <EmbeddedResource Include="Resources\Legacy\0.11.2\heart.png" LogicalName="HRCounter.Resources.heart.png" Condition="'$(LegatoTargetVersion)' == '0.11.2'"/>
+        <EmbeddedResource Include="Resources\Legacy\0.11.2\replay.png" LogicalName="HRCounter.Resources.replay.png" Condition="'$(LegatoTargetVersion)' == '0.11.2'"/>
         <EmbeddedResource Include="Resources\Legacy\1.11.1\hrcounter" LogicalName="HRCounter.Resources.hrcounter"
                           Condition="'$(GameVersion)' == '1.11.1' or '$(LegatoTargetVersion)' == '1.11.1'"/>
         <EmbeddedResource Include="**\*.bsml"/>
@@ -179,6 +181,9 @@
     <LegatoPreferLoaderJson>true</LegatoPreferLoaderJson>
     <LegatoJsonLayoutTarget>BSIPA_ResolveLayoutReferences</LegatoJsonLayoutTarget>
     <LegatoEnableBSML>true</LegatoEnableBSML>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(LegatoTargetVersion)' == '0.11.2'">
+    <DefineConstants>$(DefineConstants);LEGATO_BEFORE_MULTIPLAYER</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>
     <LegatoEnableComponentBindings>true</LegatoEnableComponentBindings>

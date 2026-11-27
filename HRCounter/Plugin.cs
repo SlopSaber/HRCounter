@@ -52,9 +52,11 @@ public class Plugin
 
         if (BeatLeaderMeta != null) zenject.Install<ReplayRecorderInstaller>(Location.Player);
 
+#if !LEGATO_EARLY_STANDARD_MAPS
         zenject.Expose<FlyingGameHUDRotation>(condition: (context, _) =>
             context is SceneDecoratorContext sceneDecoratorContext &&
             sceneDecoratorContext.DecoratedContractName == "Environment");
+#endif
 
         LocalizationPatch.Patch();
 

@@ -10,7 +10,8 @@ using JetBrains.Annotations;
 using UnityEngine;
 using Zenject;
 using Logger = IPA.Logging.Logger;
-#if LEGATO_BEFORE_MULTIPLAYER
+#if LEGATO_EARLY_STANDARD_MAPS
+#elif LEGATO_BEFORE_MULTIPLAYER
 using ScrollPosition = HMUI.TableViewScroller.ScrollPositionType;
 #else
 using ScrollPosition = HMUI.TableView.ScrollPositionType;
@@ -155,12 +156,21 @@ internal class MainConfigMenu : BaseConfigViewController
         if (selected < 0)
         {
             _iconList.TableView.ClearSelection();
+#if LEGATO_EARLY_STANDARD_MAPS
+            _iconList.TableView.ScrollToRow(0, false);
+#else
             _iconList.TableView.ScrollToCellWithIdx(0, ScrollPosition.Beginning, false);
+#endif
         }
         else
         {
+#if LEGATO_EARLY_STANDARD_MAPS
+            _iconList.TableView.SelectRow(selected);
+            _iconList.TableView.ScrollToRow(selected, false);
+#else
             _iconList.TableView.SelectCellWithIdx(selected);
             _iconList.TableView.ScrollToCellWithIdx(selected, ScrollPosition.Center, false);
+#endif
         }
     }
 
