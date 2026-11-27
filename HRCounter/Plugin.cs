@@ -44,7 +44,7 @@ public class Plugin
         zenject.UseMetadataBinder<Plugin>();
 
         zenject.Install<AppInstaller>(Location.App, config, GetChildLogger(nameof(AppInstaller)), metadata);
-        zenject.Install<MenuInstaller>(Location.Menu);
+        zenject.Install<Installers.MenuInstaller>(Location.Menu);
         zenject.Install<GameplayHeartRateInstaller>(Location.Player);
         zenject.Install<GameInstaller>(Location.Player);
         // we don't want to popup the pause menu during multiplayer, that's not gonna help anything!
