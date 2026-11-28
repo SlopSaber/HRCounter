@@ -29,6 +29,37 @@ internal class MainConfigMenu : BaseConfigViewController
     [Inject]
     private readonly IconManager _iconManager = null!;
 
+#if BEAT_SABER_1_11_1
+    [Inject]
+    private readonly AssetBundleManager _previewAssets = null!;
+
+    [Inject]
+    private readonly DiContainer _previewContainer = null!;
+
+    protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling)
+    {
+        if (PreviewCounter == null)
+        {
+            SetupPreviewCounter(_previewAssets, _previewContainer);
+        }
+
+        base.DidActivate(firstActivation, addedToHierarchy, screenSystemEnabling);
+        if (Parsed && PreviewCounter != null)
+        {
+            PreviewCounter.gameObject.SetActive(true);
+        }
+    }
+
+    protected override void DidDeactivate(bool removedFromHierarchy, bool screenSystemDisabling)
+    {
+        if (PreviewCounter != null)
+        {
+            PreviewCounter.gameObject.SetActive(false);
+        }
+
+        base.DidDeactivate(removedFromHierarchy, screenSystemDisabling);
+    }
+#else
     [Inject]
     [UsedImplicitly]
     private void Init(AssetBundleManager abm, DiContainer di)
@@ -36,6 +67,7 @@ internal class MainConfigMenu : BaseConfigViewController
         _logger.Trace("MainConfigMenu Init");
         SetupPreviewCounter(abm, di);
     }
+#endif
 
     protected override void OnParsed()
     {
@@ -310,6 +342,9 @@ internal class MainConfigMenu : BaseConfigViewController
         var container = counter.Value.Container;
         PreviewCounter = container;
         container.SetParent(transform, false);
+#if BEAT_SABER_1_11_1
+        container.localPosition = Vector3.zero;
+#endif
         Destroy(counter.Value.Canvas);
         container.gameObject.name = "HRCounter Preview Counter";
         container.localScale = Vector3.one / 12;
@@ -317,7 +352,9 @@ internal class MainConfigMenu : BaseConfigViewController
         var go = container.gameObject;
         go.SetActive(false);
         di.InstantiateComponent<HRCounterPreview>(go);
+#if !BEAT_SABER_1_11_1
         go.SetActive(true);
+#endif
     }
 
     #endregion
